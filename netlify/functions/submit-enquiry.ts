@@ -21,8 +21,8 @@ const handler = async (event: FunctionEvent): Promise<FunctionResponse> => {
 
     if (input.website) return { statusCode: 400, body: JSON.stringify({ ok: false }) };
     if (timestamps.length >= 5) return { statusCode: 429, body: JSON.stringify({ ok: false }) };
-    if (fullName.length < 2 || fullName.length > 80) return { statusCode: 400, body: JSON.stringify({ ok: false }) };
-    if (!/^\+?91?[-\s]?\d{10}$/.test(phone.replace(/[()]/g, ""))) return { statusCode: 400, body: JSON.stringify({ ok: false }) };
+    if (fullName.length < 2 || fullName.length > 15) return { statusCode: 400, body: JSON.stringify({ ok: false }) };
+    if (!/^\+91\s?\d{10}$/.test(phone)) return { statusCode: 400, body: JSON.stringify({ ok: false }) };
     if (email && (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return { statusCode: 400, body: JSON.stringify({ ok: false }) };
     if (apartmentType.length > 40 || preferredLocation.length > 120) return { statusCode: 400, body: JSON.stringify({ ok: false }) };
 

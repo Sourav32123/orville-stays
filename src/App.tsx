@@ -829,12 +829,12 @@ function HomePage() {
             <input className="form-honeypot" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <label>
               <span>Full name *</span>
-              <input name="fullName" type="text" autoComplete="name" placeholder="Your name" required />
+              <input name="fullName" type="text" autoComplete="name" placeholder="Your name" maxLength={15} pattern="[A-Za-z. ]{2,15}" onInput={(event) => { event.currentTarget.value = event.currentTarget.value.replace(/[^A-Za-z. ]/g, ""); }} required />
             </label>
             <div className="form-row">
               <label>
                 <span>Phone number *</span>
-                <input name="phone" type="tel" autoComplete="tel" placeholder="+91 XXXXXXXXX" pattern="([+]91[ ]?)?[0-9]{10}" title="Enter 10 digits, with an optional +91 country code" required />
+                <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" placeholder="+91 XXXXXXXXXX" pattern="[+]91[ ]?[0-9]{10}" title="Enter +91 followed by 10 digits" onInput={(event) => { event.currentTarget.value = event.currentTarget.value.replace(/[^0-9+ ]/g, "").replace(/(?!^)\+/g, ""); }} required />
               </label>
               <label>
                 <span>Email address</span>
@@ -1263,11 +1263,11 @@ function PropertyDetailsPage() {
             <input className="form-honeypot" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <label>
               <span>Full name *</span>
-              <input name="fullName" type="text" autoComplete="name" placeholder="Your name" required />
+              <input name="fullName" type="text" autoComplete="name" placeholder="Your name" maxLength={15} pattern="[A-Za-z. ]{2,15}" onInput={(event) => { event.currentTarget.value = event.currentTarget.value.replace(/[^A-Za-z. ]/g, ""); }} required />
             </label>
             <label>
               <span>Phone number *</span>
-              <input name="phone" type="tel" autoComplete="tel" placeholder="+91 XXXXXXXXX" pattern="([+]91[ ]?)?[0-9]{10}" title="Enter 10 digits, with an optional +91 country code" required />
+              <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" placeholder="+91 XXXXXXXXXX" pattern="[+]91[ ]?[0-9]{10}" title="Enter +91 followed by 10 digits" onInput={(event) => { event.currentTarget.value = event.currentTarget.value.replace(/[^0-9+ ]/g, "").replace(/(?!^)\+/g, ""); }} required />
             </label>
             <label>
               <span>Email address</span>
