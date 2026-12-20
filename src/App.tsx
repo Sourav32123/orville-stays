@@ -691,10 +691,10 @@ function HomePage() {
               <p>Five neighbourhoods along Bannerghatta Road. Find the perfect place to call home.</p>
             </div>
             {propertyMarkets.map((market) => (
-              <div className="market-card" key={market.name} role="img" aria-label={`${market.name} property market`}>
+              <Link className="market-card" key={market.name} to={`/properties?location=${encodeURIComponent(market.name)}`} aria-label={`View properties in ${market.name}`}>
                 <img src={market.image} alt="" />
                 <span aria-hidden="true">{market.name}</span>
-              </div>
+              </Link>
             ))}
           </div>
         </section>
