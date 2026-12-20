@@ -452,18 +452,6 @@ const termsSections = [
   { heading: "12. Contact", content: "For questions about these terms, contact us at:\n\nOrville Stays, No. 93/3/25, Channakeshava Nagar, 1st Cross, BTS Main Road, Arekere, Bengaluru, Karnataka 560076\nEmail: support@orvillestays.com\nPhone: +91 7899 298 916" },
 ];
 
-const GOOGLE_FORM_URL =
-  "https://docs.google.com/forms/d/e/1FAIpQLSdGSfoTRdbb1XdAfcEb4r-1R-PJ-pb3lIDyTRGzY8-mae3sWA/formResponse";
-
-// Replace these placeholder entry IDs with the exact `entry.<id>` values from your Google Form
-const GOOGLE_FORM_ENTRIES = {
-  fullName: "entry.0000000001",
-  phone: "entry.0000000002",
-  email: "entry.0000000003",
-  apartmentType: "entry.0000000004",
-  preferredLocation: "entry.0000000005",
-};
-
 function submitEnquiry(event: FormEvent<HTMLFormElement>) {
   event.preventDefault();
   const formData = new FormData(event.currentTarget);
@@ -473,17 +461,10 @@ function submitEnquiry(event: FormEvent<HTMLFormElement>) {
   const apartmentType = String(formData.get("apartmentType") ?? "").trim();
   const preferredLocation = String(formData.get("preferredLocation") ?? "").trim();
 
-  const googleFormData = new FormData();
-  googleFormData.append(GOOGLE_FORM_ENTRIES.fullName, fullName);
-  googleFormData.append(GOOGLE_FORM_ENTRIES.phone, phone);
-  if (email) googleFormData.append(GOOGLE_FORM_ENTRIES.email, email);
-  if (apartmentType) googleFormData.append(GOOGLE_FORM_ENTRIES.apartmentType, apartmentType);
-  if (preferredLocation) googleFormData.append(GOOGLE_FORM_ENTRIES.preferredLocation, preferredLocation);
-
-  fetch(GOOGLE_FORM_URL, {
+  fetch("/.netlify/functions/submit-enquiry", {
     method: "POST",
-    mode: "no-cors",
-    body: googleFormData,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fullName, phone, email, apartmentType, preferredLocation, website: formData.get("website") }),
   }).catch(() => {});
 
   return "submitted";
@@ -845,6 +826,7 @@ function HomePage() {
             </div>
           </div>
           <form className="enquiry-form" onSubmit={(event) => setEnquiryUrl(submitEnquiry(event))}>
+            <input className="form-honeypot" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <label>
               <span>Full name *</span>
               <input name="fullName" type="text" autoComplete="name" placeholder="Your name" required />
@@ -1278,6 +1260,7 @@ function PropertyDetailsPage() {
           <h2>Send Us an Enquiry</h2>
           <p>Interested in {property.name} at {property.neighborhood}? Leave your details and we’ll get right back to you.</p>
           <form className="enquiry-form" onSubmit={(event) => setEnquiryUrl(submitEnquiry(event))}>
+            <input className="form-honeypot" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <label>
               <span>Full name *</span>
               <input name="fullName" type="text" autoComplete="name" placeholder="Your name" required />
