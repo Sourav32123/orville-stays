@@ -35,6 +35,10 @@ import identityVerificationIcon from "../images/Thinks To/Identity_verification.
 import noticePeriodIcon from "../images/Thinks To/Notice_Period.png";
 import checkInDateIcon from "../images/Thinks To/Check_in_Date.png";
 import backButtonIcon from "../images/backbutton.png";
+import primeLocationsReasonIcon from "../images/Why Residence Choose/Prime_Locations.png";
+import flexibleTermsReasonIcon from "../images/Why Residence Choose/Flexible_rental_Terms.png";
+import tenantSupportReasonIcon from "../images/Why Residence Choose/Tenant_Support.png";
+import maintenanceReasonIcon from "../images/Why Residence Choose/Professional_Maintance.png";
 
 const amenities = [
   "Premium Furnishings",
@@ -55,6 +59,7 @@ const amenityImages = [
 ];
 
 const bookingNoteIcons = [bookingAmountIcon, rentalAgreementIcon, additionalChargesIcon, identityVerificationIcon, noticePeriodIcon, checkInDateIcon];
+const aboutReasonIcons = [primeLocationsReasonIcon, flexibleTermsReasonIcon, tenantSupportReasonIcon, maintenanceReasonIcon];
 
 const propertyMarkets = [
   { name: "Hulimavu", image: hulimavuLocationImage },
@@ -63,6 +68,36 @@ const propertyMarkets = [
   { name: "Bilekahalli", image: bilekahalliLocationImage },
   { name: "Arekere", image: arekereLocationImage },
 ];
+
+const allLocations = [
+  "Arekere",
+  "Hulimavu",
+  "Bilekahalli",
+  "Bommanahalli",
+  "Akshaya Nagar",
+  "BTM Layout",
+  "JP Nagar (selected phases)",
+  "Begur",
+  "Hongasandra",
+  "Gottigere",
+  "Bannerghatta Road",
+  "Devarachikkanahalli",
+  "Mico Layout",
+  "Kalena Agrahara",
+  "Yelenahalli",
+  "Tejaswini Nagar",
+];
+
+const nearbyAmenitiesBySlug: Record<string, string[]> = {
+  "shakthi-paradise": ["Metro stations", "BMTC bus stop", "Super markets", "Gym and fitness centre", "Parks"],
+  topaz: ["Metro stations", "BMTC bus stop", "Super markets", "Gym and fitness centre", "Parks"],
+  aurora: ["Metro stations", "BMTC bus stop", "Colleges & Universities", "Hospitals", "Gyms & Fitness Centres"],
+  pentagon: ["BMTC Bus Stops", "Swimming Pools", "Supermarkets", "Hospitals", "Gyms & Fitness Centres"],
+  maple: ["BMTC Bus Stops", "Parks & Walking Tracks", "Shopping Malls", "Metro Stations", "Gyms & Fitness Centres"],
+  delta: ["BMTC Bus Stops", "Parks & Walking Tracks", "Shopping Malls", "IT Parks & Tech Parks", "Coworking Spaces"],
+  pacific: ["BMTC Bus Stops", "Parks & Walking Tracks", "Shopping Malls", "IT Parks & Tech Parks", "Coworking Spaces"],
+  hexora: ["Parks & Walking Tracks", "Schools", "BMTC Bus Stops", "Metro Stations", "Supermarkets"],
+};
 
 const testimonials = [
   {
@@ -568,7 +603,7 @@ function HomePage() {
   const [testimonialStartIndex, setTestimonialStartIndex] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
-  const locations = useMemo(() => [...new Set(properties.map((property) => property.location))], []);
+  const locations = useMemo(() => allLocations, []);
   const isVisibleTestimonial = (index: number) =>
     (index - testimonialStartIndex + testimonials.length) % testimonials.length < 3;
 
@@ -901,9 +936,9 @@ function AboutPage() {
               <img src={aboutPurposeImage} alt="Bright modern living room with a blue sofa" />
             </div>
             <div className="about-reasons">
-              {aboutReasons.map((reason) => (
+              {aboutReasons.map((reason, index) => (
                 <article className="about-reason-card" key={reason.title}>
-                  <span className="about-reason-icon"><FacilityIcon name={reason.icon} /></span>
+                  <span className="about-reason-icon"><img src={aboutReasonIcons[index]} alt="" /></span>
                   <div>
                     <h3>{reason.title}</h3>
                     <p>{reason.description}</p>
@@ -946,6 +981,17 @@ function AboutPage() {
 }
 
 function PropertiesPage() {
+  const { search } = useLocation();
+  const selectedLocation = new URLSearchParams(search).get("location")?.toLowerCase() ?? "";
+  const filteredProperties = properties.filter((property) => {
+    if (!selectedLocation) return true;
+    const propertyLocation = `${property.location} ${property.neighborhood}`.toLowerCase();
+    const normalizedLocation = selectedLocation.replace("akshaya nagar", "akshayanagar");
+    if (normalizedLocation === "btm layout") return propertyLocation.includes("btm");
+    if (normalizedLocation === "akshayanagar") return propertyLocation.includes("akshayanagar");
+    return propertyLocation.includes(normalizedLocation);
+  });
+
   return (
     <main className="listing-page">
       <section className="listing-intro">
@@ -954,7 +1000,7 @@ function PropertiesPage() {
           <p>Find a furnished home that feels right. Browse our current collection below.</p>
         </div>
       </section>
-      <PropertyGrid items={[...properties.filter((property) => !property.comingSoon), ...properties.filter((property) => property.comingSoon)]} featured />
+      <PropertyGrid items={[...filteredProperties.filter((property) => !property.comingSoon), ...filteredProperties.filter((property) => property.comingSoon)]} featured />
     </main>
   );
 }
@@ -1216,6 +1262,14 @@ function PropertyDetailsPage() {
               <a className="button button-primary map-link" href={property.mapUrl} target="_blank" rel="noreferrer">
                 Open in Google Maps <span aria-hidden="true">↗</span>
               </a>
+            </div>
+            <div className="nearby-amenities">
+              <h3>Points of Interest</h3>
+              <ul className="nearby-amenities-list">
+                {(nearbyAmenitiesBySlug[property.slug] ?? []).map((amenity) => (
+                  <li key={amenity}>{amenity}</li>
+                ))}
+              </ul>
             </div>
           </section>
         </div>

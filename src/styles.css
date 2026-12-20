@@ -261,6 +261,7 @@ img { display: block; max-width: 100%; }
 .about-reason-card { min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--line); border-radius: 10px; background: #f2f4f1; }
 .about-reason-icon { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 8px; background: var(--blue); color: var(--yellow); }
 .about-reason-icon svg { width: 22px; height: 22px; }
+.about-reason-icon img { width: 22px; height: 22px; object-fit: contain; filter: brightness(0) invert(1); }
 .about-reason-card h3 { margin: 0 0 4px; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 22px; }
 .about-reason-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 20px; }
 .about-visit { border-bottom: 1px solid var(--line); background: var(--blue); color: #fff; }
@@ -532,6 +533,10 @@ img { display: block; max-width: 100%; }
 .map-embed-wrap { background: #e9efee; }
 .property-map-embed { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .map-embed-wrap > .map-road, .map-embed-wrap > .map-block, .map-embed-wrap > .map-marker { display: none; }
+.nearby-amenities { margin-top: 40px; }
+.nearby-amenities h3 { margin: 0 0 12px; color: var(--ink); font-size: 18px; }
+.nearby-amenities-list { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.nearby-amenities-list li { padding-left: 4px; }
 .map-block { position: absolute; width: 90px; height: 52px; border-radius: 8px; background: #dce8df; }
 .map-block-one { top: 18%; left: 16%; }
 .map-block-two { top: 56%; left: 67%; }
