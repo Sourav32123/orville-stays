@@ -205,6 +205,7 @@ img { display: block; max-width: 100%; }
 .facilities-heading-highlight::after { display: none; }
 .facilities-header p { margin: 0; color: var(--muted); font-size: 14px; line-height: 20px; }
 .facilities-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.facilities-see-more { display: none; }
 .facility-card { min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .facility-icon { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: 8px; background: var(--blue); color: var(--yellow); }
 .facility-icon svg { width: 24px; height: 24px; }
@@ -582,6 +583,7 @@ img { display: block; max-width: 100%; }
   .menu-toggle:hover { border-color: var(--blue); background: var(--blue); }
   .menu-toggle:hover span { background: white; }
   .main-nav { position: absolute; top: 65px; right: 0; left: 0; padding: 14px 18px 20px; display: none; flex-direction: column; align-items: stretch; gap: 0; transform: none; border-bottom: 1px solid var(--line); background: #fff; box-shadow: 0 12px 18px rgba(0,0,0,.08); }
+  .home-header:not(.is-scrolled) .main-nav > a:not(.button) { color: var(--ink); text-shadow: none; }
   .main-nav.is-open { display: flex; }
   .main-nav > a { padding: 12px 2px; }
   .header-actions { gap: 8px; }
@@ -599,8 +601,14 @@ img { display: block; max-width: 100%; }
   .section { padding: 72px 0; }
   .section-recent { padding-top: 126px; padding-bottom: 32px; }
   .home-properties-section { padding-top: 32px; padding-bottom: 32px; }
-  .market-section-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .market-section-inner { display: flex; overflow-x: auto; grid-template-columns: none; gap: 12px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .market-section-inner::-webkit-scrollbar { display: none; }
+  .market-copy { min-width: 100%; scroll-snap-align: start; }
+  .market-card { min-width: 100%; aspect-ratio: 1.55; scroll-snap-align: start; }
+  .market-section::after { display: block; padding: 0 24px 24px; color: var(--muted); content: "Swipe to explore more"; font-size: 12px; text-align: center; }
   .facilities-grid { grid-template-columns: 1fr; }
+  .facilities-grid:not(.facilities-grid-expanded) .facility-card:nth-child(n + 4) { display: none; }
+  .facilities-see-more { display: inline-flex; margin: 20px auto 0; padding: 10px 18px; border: 1px solid var(--blue); border-radius: 8px; background: var(--blue); color: #fff; font-weight: 600; }
   .about-page-inner { padding: 28px 24px; }
   .about-story-copy { gap: 12px; }
   .about-story-copy h1 { font-size: 34px; line-height: 40px; }
@@ -617,13 +625,14 @@ img { display: block; max-width: 100%; }
   .about-visit-actions { gap: 10px; }
   .testimonial-carousel { display: block; }
   .testimonial-arrow { display: none; }
-  .testimonial-grid { grid-template-columns: 1fr; }
-  .testimonial-card-hidden { display: flex; }
+  .testimonial-grid { display: flex; overflow-x: auto; gap: 14px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .testimonial-grid::-webkit-scrollbar { display: none; }
+  .testimonial-card, .testimonial-card-hidden { display: flex; flex: 0 0 100%; scroll-snap-align: center; }
   .section-heading { align-items: flex-start; }
   .section-heading h2, .contact-section h2 { font-size: 28px; }
   .section-heading > .button { min-height: 40px; padding: 0 12px; font-size: 12px; }
   .property-grid { gap: 14px; }
-  .property-grid-featured { grid-template-columns: 1fr; }
+  .property-grid-featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .property-card-body { padding: 13px; }
   .property-card-heading h3 { font-size: 15px; }
   .property-card-price { align-items: flex-start; flex-direction: column; }

@@ -635,6 +635,7 @@ function HomePage() {
   const [testimonialStartIndex, setTestimonialStartIndex] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
+  const [showAllFacilities, setShowAllFacilities] = useState(false);
   const locations = useMemo(() => allLocations, []);
   const isVisibleTestimonial = (index: number) =>
     (index - testimonialStartIndex + testimonials.length) % testimonials.length < 3;
@@ -708,7 +709,7 @@ function HomePage() {
               </h2>
               <p>Fully furnished 1BHK and 1RK homes across South Bangalore, with zero brokerage and clear terms. Moving in takes a suitcase and an afternoon.</p>
             </header>
-            <div className="facilities-grid">
+            <div className={`facilities-grid${showAllFacilities ? " facilities-grid-expanded" : ""}`}>
               {facilities.map((facility) => (
                 <article className="facility-card" key={facility.title}>
                   <span className="facility-icon">
@@ -721,6 +722,9 @@ function HomePage() {
                 </article>
               ))}
             </div>
+            <button className="facilities-see-more" type="button" onClick={() => setShowAllFacilities((current) => !current)}>
+              {showAllFacilities ? "Show less" : "See more"}
+            </button>
           </div>
         </section>
 
