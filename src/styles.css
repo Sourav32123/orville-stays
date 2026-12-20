@@ -604,7 +604,7 @@ img { display: block; max-width: 100%; }
   .market-section-inner { display: flex; overflow-x: auto; grid-template-columns: none; gap: 12px; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .market-section-inner::-webkit-scrollbar { display: none; }
   .market-copy { min-width: 100%; scroll-snap-align: start; }
-  .market-card { min-width: 100%; aspect-ratio: 1.55; scroll-snap-align: start; }
+  .market-card { min-width: 82%; aspect-ratio: 1.7; scroll-snap-align: start; }
   .market-section::after { display: block; padding: 0 24px 24px; color: var(--muted); content: "Swipe to explore more"; font-size: 12px; text-align: center; }
   .facilities-grid { grid-template-columns: 1fr; }
   .facilities-grid:not(.facilities-grid-expanded) .facility-card:nth-child(n + 4) { display: none; }
@@ -633,8 +633,13 @@ img { display: block; max-width: 100%; }
   .section-heading > .button { min-height: 40px; padding: 0 12px; font-size: 12px; }
   .property-grid { gap: 14px; }
   .property-grid-featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .property-card-body { padding: 13px; }
-  .property-card-heading h3 { font-size: 15px; }
+  .property-card-body, .property-card-featured .property-card-body { padding: 10px; }
+  .property-card-heading { gap: 4px; }
+  .property-card-heading h3 { font-size: 14px; line-height: 18px; }
+  .property-card-body > .muted { margin: 2px 0 6px; font-size: 12px; }
+  .property-card-featured .property-card-price { margin-top: 4px; padding-top: 6px; padding-bottom: 2px; gap: 4px; }
+  .property-card-featured .property-card-price strong { font-size: 14px; }
+  .property-card-featured .property-card-price small { font-size: 10px; }
   .property-card-price { align-items: flex-start; flex-direction: column; }
   .contact-section { margin: 32px auto; padding: 28px 22px; grid-template-columns: 1fr; gap: 26px; }
   .form-row { grid-template-columns: 1fr; }
