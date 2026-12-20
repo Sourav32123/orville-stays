@@ -452,22 +452,54 @@ const termsSections = [
   { heading: "12. Contact", content: "For questions about these terms, contact us at:\n\nOrville Stays, No. 93/3/25, Channakeshava Nagar, 1st Cross, BTS Main Road, Arekere, Bengaluru, Karnataka 560076\nEmail: support@orvillestays.com\nPhone: +91 7899 298 916" },
 ];
 
-function submitEnquiry(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-  const formData = new FormData(event.currentTarget);
-  const fullName = String(formData.get("fullName") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
-  const apartmentType = String(formData.get("apartmentType") ?? "").trim();
-  const preferredLocation = String(formData.get("preferredLocation") ?? "").trim();
+function useEnquiryForm() {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
-  fetch("/.netlify/functions/submit-enquiry", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ fullName, phone, email, apartmentType, preferredLocation, website: formData.get("website") }),
-  }).catch(() => {});
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === "sending") return;
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const value = (name: string) => String(formData.get(name) ?? "").trim();
+    setStatus("sending");
+    try {
+      const response = await fetch("/.netlify/functions/submit-enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: value("fullName"),
+          phone: value("phone"),
+          email: value("email"),
+          apartmentType: value("apartmentType"),
+          preferredLocation: value("preferredLocation"),
+          website: value("website"),
+        }),
+      });
+      if (!response.ok) throw new Error("Enquiry failed");
+      form.reset();
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
+  }
 
-  return "submitted";
+  return { status, onSubmit, reset: () => setStatus("idle") };
+}
+
+function EnquiryFormFooter({ status, buttonClassName, onClose }: { status: ReturnType<typeof useEnquiryForm>["status"]; buttonClassName: string; onClose: () => void }) {
+  return (
+    <>
+      <button className={buttonClassName} type="submit" disabled={status === "sending"}>
+        {status === "sending" ? "Sending…" : "Send enquiry"}
+      </button>
+      {status === "error" && (
+        <p className="enquiry-form-error" role="alert">
+          We couldn&apos;t send your enquiry. Please try again or call us on +91 7899 298 916.
+        </p>
+      )}
+      {status === "sent" && <EnquirySuccessModal onClose={onClose} />}
+    </>
+  );
 }
 
 function EnquirySuccessModal({ onClose }: { onClose: () => void }) {
@@ -580,7 +612,7 @@ function PropertyGrid({ items, featured = false }: { items: Property[]; featured
 function HomePage() {
   const navigate = useNavigate();
   const [location, setLocation] = useState("");
-  const [enquiryUrl, setEnquiryUrl] = useState<string | null>(null);
+  const enquiry = useEnquiryForm();
   const [testimonialStartIndex, setTestimonialStartIndex] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
@@ -825,7 +857,7 @@ function HomePage() {
               </a>
             </div>
           </div>
-          <form className="enquiry-form" onSubmit={(event) => setEnquiryUrl(submitEnquiry(event))}>
+          <form className="enquiry-form" onSubmit={enquiry.onSubmit}>
             <input className="form-honeypot" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <label>
               <span>Full name *</span>
@@ -838,7 +870,7 @@ function HomePage() {
               </label>
               <label>
                 <span>Email address</span>
-                <input name="email" type="email" autoComplete="email" placeholder="you@example.com" />
+                <input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={120} />
               </label>
             </div>
             <div className="form-row">
@@ -854,13 +886,10 @@ function HomePage() {
               </label>
               <label>
                 <span>Preferred location</span>
-                <input name="preferredLocation" type="text" placeholder="e.g., Hulimavu, BTM Layout, Arekere" />
+                <input name="preferredLocation" type="text" maxLength={120} placeholder="e.g., Hulimavu, BTM Layout, Arekere" />
               </label>
             </div>
-            <button className="button button-primary" type="submit">Send enquiry</button>
-            {enquiryUrl && (
-              <EnquirySuccessModal onClose={() => setEnquiryUrl(null)} />
-            )}
+            <EnquiryFormFooter status={enquiry.status} buttonClassName="button button-primary" onClose={enquiry.reset} />
           </form>
         </section>
       </main>
@@ -991,12 +1020,12 @@ function PropertyDetailsPage() {
   const { slug } = useParams();
   const property = properties.find((item) => item.slug === slug);
   const [galleryImages, setGalleryImages] = useState<string[]>(() => property ? property.images.slice(0, 5) : []);
-  const [enquiryUrl, setEnquiryUrl] = useState<string | null>(null);
+  const enquiry = useEnquiryForm();
   const [copiedShare, setCopiedShare] = useState(false);
 
   useEffect(() => {
     setGalleryImages(property ? property.images.slice(0, 5) : []);
-    setEnquiryUrl(null);
+    enquiry.reset();
     setCopiedShare(false);
     if (property) {
       document.title = property.titleTag ?? `${property.name}, Furnished ${property.configuration} in Bangalore | Orville Stays`;
@@ -1259,7 +1288,7 @@ function PropertyDetailsPage() {
           <p className="eyebrow">Make it yours</p>
           <h2>Send Us an Enquiry</h2>
           <p>Interested in {property.name} at {property.neighborhood}? Leave your details and we’ll get right back to you.</p>
-          <form className="enquiry-form" onSubmit={(event) => setEnquiryUrl(submitEnquiry(event))}>
+          <form className="enquiry-form" onSubmit={enquiry.onSubmit}>
             <input className="form-honeypot" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <label>
               <span>Full name *</span>
@@ -1271,7 +1300,7 @@ function PropertyDetailsPage() {
             </label>
             <label>
               <span>Email address</span>
-              <input name="email" type="email" autoComplete="email" placeholder="you@example.com" />
+              <input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={120} />
             </label>
             <label>
               <span>Apartment type</span>
@@ -1285,12 +1314,9 @@ function PropertyDetailsPage() {
             </label>
             <label>
               <span>Preferred location</span>
-              <input name="preferredLocation" type="text" defaultValue={property.neighborhood} placeholder="e.g., Hulimavu, BTM Layout, Arekere" />
+              <input name="preferredLocation" type="text" maxLength={120} defaultValue={property.neighborhood} placeholder="e.g., Hulimavu, BTM Layout, Arekere" />
             </label>
-            <button className="button button-primary enquiry-cta" type="submit">Send enquiry</button>
-            {enquiryUrl && (
-              <EnquirySuccessModal onClose={() => setEnquiryUrl(null)} />
-            )}
+            <EnquiryFormFooter status={enquiry.status} buttonClassName="button button-primary enquiry-cta" onClose={enquiry.reset} />
           </form>
         </aside>
       </div>
