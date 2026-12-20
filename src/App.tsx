@@ -88,6 +88,25 @@ const allLocations = [
   "Tejaswini Nagar",
 ];
 
+const propertiesByLocation: Record<string, string[]> = {
+  "Arekere": ["shakthi-paradise", "topaz", "aurora"],
+  "Hulimavu": ["maple", "hexora"],
+  "Bilekahalli": ["delta", "pacific", "aurora"],
+  "Bommanahalli": ["delta", "pentagon"],
+  "Akshaya Nagar": ["pentagon", "marvel"],
+  "BTM Layout": ["pacific", "delta", "aurora", "pentagon", "shakthi-paradise", "topaz", "marvel"],
+  "JP Nagar (selected phases)": ["aurora", "pacific", "maple", "hexora"],
+  Begur: ["marvel", "pentagon", "maple", "hexora"],
+  Hongasandra: ["delta", "pacific", "shakthi-paradise", "topaz"],
+  Gottigere: ["hexora", "maple"],
+  "Bannerghatta Road": properties.map((property) => property.slug),
+  Devarachikkanahalli: ["delta", "pentagon", "pacific"],
+  "Mico Layout": ["aurora"],
+  "Kalena Agrahara": ["hexora", "maple"],
+  Yelenahalli: ["marvel", "pentagon"],
+  "Tejaswini Nagar": ["hexora"],
+};
+
 const nearbyAmenitiesBySlug: Record<string, string[]> = {
   "shakthi-paradise": ["Metro stations", "BMTC bus stop", "Super markets", "Gym and fitness centre", "Parks"],
   topaz: ["Metro stations", "BMTC bus stop", "Super markets", "Gym and fitness centre", "Parks"],
@@ -713,7 +732,7 @@ function HomePage() {
             <div className="about-content">
               <span className="about-badge about-badge-label">About us</span>
               <h2 id="about-heading">
-                Understand <span>Orville Stays&apos; Purpose</span> And What We Proudly Offer You
+                Understand <span>Orville Stays Purpose</span> And What We Proudly Offer You
               </h2>
               <div className="about-body">
                 <p>Orville Stays makes renting a furnished home in South Bangalore simple. Choose from verified 1BHK and 1RK homes in Arekere, Hulimavu, BTM Layout, Bilekahalli and Akshayanagar, compare them side by side, and move in with zero brokerage.</p>
@@ -996,6 +1015,10 @@ function PropertiesPage() {
   const selectedLocation = new URLSearchParams(search).get("location")?.toLowerCase() ?? "";
   const filteredProperties = properties.filter((property) => {
     if (!selectedLocation) return true;
+    const selectedLocationName = allLocations.find((location) => location.toLowerCase() === selectedLocation);
+    if (selectedLocationName && propertiesByLocation[selectedLocationName]) {
+      return propertiesByLocation[selectedLocationName].includes(property.slug);
+    }
     const propertyLocation = `${property.location} ${property.neighborhood}`.toLowerCase();
     const normalizedLocation = selectedLocation.replace("akshaya nagar", "akshayanagar");
     if (normalizedLocation === "btm layout") return propertyLocation.includes("btm");
