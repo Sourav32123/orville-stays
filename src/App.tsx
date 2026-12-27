@@ -633,13 +633,46 @@ function HomePage() {
   const [location, setLocation] = useState("");
   const enquiry = useEnquiryForm();
   const [marketIndex, setMarketIndex] = useState(0);
+  const marketTrackRef = useRef<HTMLDivElement>(null);
   const [testimonialStartIndex, setTestimonialStartIndex] = useState(0);
+  const testimonialGridRef = useRef<HTMLDivElement>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
   const [showAllFacilities, setShowAllFacilities] = useState(false);
   const locations = useMemo(() => allLocations, []);
   const isVisibleTestimonial = (index: number) =>
     (index - testimonialStartIndex + testimonials.length) % testimonials.length < 3;
+
+  function moveTestimonials(direction: -1 | 1) {
+    if (window.matchMedia("(max-width: 700px)").matches) {
+      const grid = testimonialGridRef.current;
+      if (grid) grid.scrollBy({ left: direction * grid.clientWidth, behavior: "smooth" });
+      return;
+    }
+    setTestimonialStartIndex((current) => (current + direction + testimonials.length) % testimonials.length);
+  }
+
+  function moveMarket(direction: -1 | 1) {
+    const nextIndex = (marketIndex + direction + propertyMarkets.length) % propertyMarkets.length;
+    setMarketIndex(nextIndex);
+    const track = marketTrackRef.current;
+    const firstCard = track?.firstElementChild as HTMLElement | null | undefined;
+    const targetCard = track?.children[nextIndex] as HTMLElement | undefined;
+    if (track && firstCard && targetCard) {
+      track.scrollTo({ left: targetCard.offsetLeft - firstCard.offsetLeft, behavior: "smooth" });
+    }
+  }
+
+  function syncMarketIndex() {
+    const track = marketTrackRef.current;
+    const firstCard = track?.firstElementChild as HTMLElement | null | undefined;
+    const secondCard = track?.children[1] as HTMLElement | undefined;
+    if (!track || !firstCard || !secondCard) return;
+    const cardStride = secondCard.offsetLeft - firstCard.offsetLeft;
+    if (cardStride <= 0) return;
+    const index = Math.max(0, Math.min(propertyMarkets.length - 1, Math.round(track.scrollLeft / cardStride)));
+    setMarketIndex((current) => current === index ? current : index);
+  }
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -692,7 +725,7 @@ function HomePage() {
               <h2 id="market-heading">Find Orville Stays Near You</h2>
               <p>Five neighbourhoods along Bannerghatta Road. Find the perfect place to call home.</p>
             </div>
-            <div className="market-carousel-track">
+            <div className="market-carousel-track" ref={marketTrackRef} onScroll={syncMarketIndex}>
               {propertyMarkets.map((market, index) => (
                 <Link
                   className={`market-card${index === marketIndex ? " market-card-active" : ""}`}
@@ -709,7 +742,7 @@ function HomePage() {
               <button
                 type="button"
                 aria-label="Previous neighborhood"
-                onClick={() => setMarketIndex((current) => (current - 1 + propertyMarkets.length) % propertyMarkets.length)}
+                onClick={() => moveMarket(-1)}
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m15 18-6-6 6-6" />
@@ -719,7 +752,7 @@ function HomePage() {
               <button
                 type="button"
                 aria-label="Next neighborhood"
-                onClick={() => setMarketIndex((current) => (current + 1) % propertyMarkets.length)}
+                onClick={() => moveMarket(1)}
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m9 18 6-6-6-6" />
@@ -792,13 +825,13 @@ function HomePage() {
                 type="button"
                 aria-label="Previous testimonials"
                 aria-controls="testimonial-grid"
-                onClick={() => setTestimonialStartIndex((current) => (current - 1 + testimonials.length) % testimonials.length)}
+                onClick={() => moveTestimonials(-1)}
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m15 18-6-6 6-6" />
                 </svg>
               </button>
-              <div className="testimonial-grid" id="testimonial-grid">
+              <div className="testimonial-grid" id="testimonial-grid" ref={testimonialGridRef}>
                 {testimonials.map((testimonial, index) => (
                   <article
                     className={`testimonial-card${isVisibleTestimonial(index) ? "" : " testimonial-card-hidden"}`}
@@ -830,7 +863,7 @@ function HomePage() {
                 type="button"
                 aria-label="Next testimonials"
                 aria-controls="testimonial-grid"
-                onClick={() => setTestimonialStartIndex((current) => (current + 1) % testimonials.length)}
+                onClick={() => moveTestimonials(1)}
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m9 18 6-6-6-6" />
@@ -1079,6 +1112,9 @@ function PropertyDetailsPage() {
   const [mobileGalleryIndex, setMobileGalleryIndex] = useState(0);
   const mobileGalleryRef = useRef<HTMLDivElement>(null);
   const [expandedBookingNotes, setExpandedBookingNotes] = useState<number[]>([]);
+  const [zoomedImageIndex, setZoomedImageIndex] = useState<number | null>(null);
+  const [hasReachedEnquiry, setHasReachedEnquiry] = useState(false);
+  const enquiryCardRef = useRef<HTMLElement | null>(null);
   const enquiry = useEnquiryForm();
   const [copiedShare, setCopiedShare] = useState(false);
 
@@ -1086,6 +1122,8 @@ function PropertyDetailsPage() {
     setGalleryImages(property ? property.images.slice(0, 5) : []);
     setMobileGalleryIndex(0);
     setExpandedBookingNotes([]);
+    setZoomedImageIndex(null);
+    setHasReachedEnquiry(false);
     enquiry.reset();
     setCopiedShare(false);
     if (property) {
@@ -1099,6 +1137,37 @@ function PropertyDetailsPage() {
       descriptionTag.setAttribute("content", property.metaDescription ?? property.description);
     }
   }, [property]);
+
+  useEffect(() => {
+    const enquiryCard = enquiryCardRef.current;
+    if (!enquiryCard || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.12)) {
+        setHasReachedEnquiry(true);
+      }
+    }, { threshold: 0.12 });
+    observer.observe(enquiryCard);
+    return () => observer.disconnect();
+  }, [property]);
+
+  useEffect(() => {
+    if (zoomedImageIndex === null || !property) return;
+    const imageCount = Math.min(property.images.length, 5);
+    if (imageCount === 0) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setZoomedImageIndex(null);
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const direction = event.key === "ArrowLeft" ? -1 : 1;
+      setZoomedImageIndex((current) => current === null ? null : (current + direction + imageCount) % imageCount);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [zoomedImageIndex, property]);
 
   const swapWithMain = (thumbIndex: number) => {
     setGalleryImages((prev) => {
@@ -1148,6 +1217,8 @@ function PropertyDetailsPage() {
     }
   };
 
+  const zoomedImageCount = Math.min(property.images.length, 5);
+
   return (
     <main className="detail-page">
       <div className="detail-back-wrap">
@@ -1169,7 +1240,14 @@ function PropertyDetailsPage() {
       <section className="detail-gallery" aria-label={`${property.name} photo gallery`}>
         <div className="gallery-main">
           {galleryImages[0] && (
-            <img key={galleryImages[0]} src={galleryImages[0]} alt={`orville-${property.name}-image 1`} />
+            <button
+              className="gallery-main-zoom"
+              type="button"
+              aria-label="Open main photo full screen"
+              onClick={() => setZoomedImageIndex(Math.max(0, property.images.slice(0, 5).indexOf(galleryImages[0])))}
+            >
+              <img key={galleryImages[0]} src={galleryImages[0]} alt={`orville-${property.name}-image ${property.images.indexOf(galleryImages[0]) + 1}`} />
+            </button>
           )}
         </div>
         <div className="gallery-thumbnails">
@@ -1200,7 +1278,9 @@ function PropertyDetailsPage() {
           >
             {property.images.slice(0, 5).map((image, index) => (
               <div className="gallery-mobile-slide" key={image} role="group" aria-roledescription="slide" aria-label={`Photo ${index + 1} of ${Math.min(property.images.length, 5)}`}>
-                <img src={image} alt={`orville-${property.name}-image ${index + 1}`} />
+                <button className="gallery-mobile-zoom" type="button" aria-label={`Open photo ${index + 1} full screen`} onClick={() => setZoomedImageIndex(index)}>
+                  <img src={image} alt={`orville-${property.name}-image ${index + 1}`} />
+                </button>
               </div>
             ))}
           </div>
@@ -1237,6 +1317,45 @@ function PropertyDetailsPage() {
           )}
         </div>
       </section>
+      {zoomedImageIndex !== null && (
+        <div className="gallery-lightbox-backdrop" role="presentation" onClick={() => setZoomedImageIndex(null)}>
+          <div
+            className="gallery-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${property.name} photo viewer`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button className="gallery-lightbox-close" type="button" aria-label="Close photo viewer" autoFocus onClick={() => setZoomedImageIndex(null)}>×</button>
+            {zoomedImageCount > 1 && (
+              <button
+                className="gallery-lightbox-arrow gallery-lightbox-previous"
+                type="button"
+                aria-label="Previous photo"
+                onClick={() => setZoomedImageIndex((current) => current === null ? null : (current - 1 + zoomedImageCount) % zoomedImageCount)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+            )}
+            <img className="gallery-lightbox-image" src={property.images[zoomedImageIndex]} alt={`orville-${property.name}-image ${zoomedImageIndex + 1}`} />
+            {zoomedImageCount > 1 && (
+              <button
+                className="gallery-lightbox-arrow gallery-lightbox-next"
+                type="button"
+                aria-label="Next photo"
+                onClick={() => setZoomedImageIndex((current) => current === null ? null : (current + 1) % zoomedImageCount)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            )}
+            <span className="gallery-lightbox-counter" aria-live="polite">{zoomedImageIndex + 1} / {zoomedImageCount}</span>
+          </div>
+        </div>
+      )}
 
       <section className="detail-heading">
         <div>
@@ -1428,7 +1547,7 @@ function PropertyDetailsPage() {
             </div>
           </section>
         </div>
-        <aside className="enquiry-card" id="schedule-visit">
+        <aside className="enquiry-card" id="schedule-visit" ref={enquiryCardRef}>
           <p className="eyebrow">Make it yours</p>
           <h2>Send Us an Enquiry</h2>
           <p>Interested in {property.name} at {property.neighborhood}? Leave your details and we’ll get right back to you.</p>
@@ -1472,6 +1591,7 @@ function PropertyDetailsPage() {
         </div>
         <PropertyGrid items={properties.filter((item) => item.slug !== property.slug).slice(0, 4)} />
       </section>
+      {!hasReachedEnquiry && <a className="mobile-enquiry-cta" href="#schedule-visit">Enquire about this home</a>}
     </main>
   );
 }
