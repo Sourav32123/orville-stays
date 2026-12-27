@@ -183,11 +183,13 @@ img { display: block; max-width: 100%; }
   transition: color .18s ease, background .18s ease, border-color .18s ease;
 }
 .market-all-locations:hover { border-color: var(--blue); background: var(--blue); color: white; }
+.market-carousel-track { display: contents; }
 .market-card { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: #e9ece8; cursor: pointer; }
 .market-card::after { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 48%, rgba(0,0,0,.68)); content: ""; pointer-events: none; }
 .market-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
 .market-card:hover img { transform: scale(1.04); }
 .market-card span { position: absolute; z-index: 1; bottom: 16px; left: 16px; color: white; font-size: 16px; font-weight: 600; }
+.market-carousel-controls { display: none; }
 .facilities-section { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--line); background: #fff; }
 .facilities-section::before {
   position: absolute;
@@ -601,14 +603,24 @@ img { display: block; max-width: 100%; }
   .section { padding: 72px 0; }
   .section-recent { padding-top: 126px; padding-bottom: 32px; }
   .home-properties-section { padding-top: 32px; padding-bottom: 32px; }
-  .market-section-inner { display: flex; overflow-x: auto; grid-template-columns: none; gap: 12px; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .market-section-inner::-webkit-scrollbar { display: none; }
-  .market-copy { min-width: 100%; scroll-snap-align: start; }
-  .market-card { min-width: 82%; aspect-ratio: 1.7; scroll-snap-align: start; }
-  .market-section::after { display: block; padding: 0 24px 24px; color: var(--muted); content: "Swipe to explore more"; font-size: 12px; text-align: center; }
-  .facilities-grid { grid-template-columns: 1fr; }
-  .facilities-grid:not(.facilities-grid-expanded) .facility-card:nth-child(n + 4) { display: none; }
-  .facilities-see-more { display: inline-flex; margin: 20px auto 0; padding: 10px 18px; border: 1px solid var(--blue); border-radius: 8px; background: var(--blue); color: #fff; font-weight: 600; }
+  .market-section-inner { display: block; padding: 28px 18px; }
+  .market-copy h2 { max-width: none; font-size: 28px; line-height: 34px; }
+  .market-copy p { max-width: none; margin: 10px 0 18px; }
+  .market-carousel-track { display: block; }
+  .market-card { display: none; width: 100%; aspect-ratio: 1.7; }
+  .market-card-active { display: block; }
+  .market-carousel-controls { display: flex; align-items: center; justify-content: center; gap: 18px; padding-top: 14px; }
+  .market-carousel-controls button { width: 38px; height: 38px; padding: 8px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--ink); }
+  .market-carousel-controls button:hover { border-color: var(--blue); color: var(--blue); }
+  .market-carousel-controls svg { width: 20px; height: 20px; }
+  .market-carousel-controls span { min-width: 40px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; text-align: center; }
+  .facilities-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .facilities-grid:not(.facilities-grid-expanded) .facility-card:nth-child(n + 5) { display: none; }
+  .facilities-see-more { width: fit-content; display: flex; margin: 20px auto 0; padding: 10px 18px; border: 1px solid var(--blue); border-radius: 8px; background: var(--blue); color: #fff; font-weight: 600; }
+  .facility-card { padding: 14px; gap: 10px; }
+  .facility-icon { width: 40px; height: 40px; flex-basis: 40px; }
+  .facility-card-copy h3 { font-size: 14px; line-height: 19px; }
+  .facility-card-copy p { font-size: 12px; line-height: 17px; }
   .about-page-inner { padding: 28px 24px; }
   .about-story-copy { gap: 12px; }
   .about-story-copy h1 { font-size: 34px; line-height: 40px; }
@@ -633,6 +645,7 @@ img { display: block; max-width: 100%; }
   .section-heading > .button { min-height: 40px; padding: 0 12px; font-size: 12px; }
   .property-grid { gap: 14px; }
   .property-grid-featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .property-card-featured { min-height: 0; }
   .property-card-body, .property-card-featured .property-card-body { padding: 10px; }
   .property-card-heading { gap: 4px; }
   .property-card-heading h3 { font-size: 14px; line-height: 18px; }

@@ -632,6 +632,7 @@ function HomePage() {
   const navigate = useNavigate();
   const [location, setLocation] = useState("");
   const enquiry = useEnquiryForm();
+  const [marketIndex, setMarketIndex] = useState(0);
   const [testimonialStartIndex, setTestimonialStartIndex] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
@@ -691,12 +692,40 @@ function HomePage() {
               <h2 id="market-heading">Find Orville Stays Near You</h2>
               <p>Five neighbourhoods along Bannerghatta Road. Find the perfect place to call home.</p>
             </div>
-            {propertyMarkets.map((market) => (
-              <Link className="market-card" key={market.name} to={`/properties?location=${encodeURIComponent(market.name)}`} aria-label={`View properties in ${market.name}`}>
-                <img src={market.image} alt="" />
-                <span aria-hidden="true">{market.name}</span>
-              </Link>
-            ))}
+            <div className="market-carousel-track">
+              {propertyMarkets.map((market, index) => (
+                <Link
+                  className={`market-card${index === marketIndex ? " market-card-active" : ""}`}
+                  key={market.name}
+                  to={`/properties?location=${encodeURIComponent(market.name)}`}
+                  aria-label={`View properties in ${market.name}`}
+                >
+                  <img src={market.image} alt="" />
+                  <span aria-hidden="true">{market.name}</span>
+                </Link>
+              ))}
+            </div>
+            <div className="market-carousel-controls" role="group" aria-label="Neighborhood carousel controls">
+              <button
+                type="button"
+                aria-label="Previous neighborhood"
+                onClick={() => setMarketIndex((current) => (current - 1 + propertyMarkets.length) % propertyMarkets.length)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <span aria-live="polite">{marketIndex + 1} / {propertyMarkets.length}</span>
+              <button
+                type="button"
+                aria-label="Next neighborhood"
+                onClick={() => setMarketIndex((current) => (current + 1) % propertyMarkets.length)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
           </div>
         </section>
 
