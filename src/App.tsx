@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { Link, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { properties, type Property } from "./data/properties";
 import logo from "../images/logo nw stright color.png";
@@ -1076,11 +1076,14 @@ function PropertyDetailsPage() {
   const { slug } = useParams();
   const property = properties.find((item) => item.slug === slug);
   const [galleryImages, setGalleryImages] = useState<string[]>(() => property ? property.images.slice(0, 5) : []);
+  const [mobileGalleryIndex, setMobileGalleryIndex] = useState(0);
+  const mobileGalleryRef = useRef<HTMLDivElement>(null);
   const enquiry = useEnquiryForm();
   const [copiedShare, setCopiedShare] = useState(false);
 
   useEffect(() => {
     setGalleryImages(property ? property.images.slice(0, 5) : []);
+    setMobileGalleryIndex(0);
     enquiry.reset();
     setCopiedShare(false);
     if (property) {
@@ -1103,6 +1106,11 @@ function PropertyDetailsPage() {
       [next[0], next[targetIndex]] = [next[targetIndex], next[0]];
       return next;
     });
+  };
+
+  const scrollMobileGallery = (direction: -1 | 1) => {
+    const gallery = mobileGalleryRef.current;
+    if (gallery) gallery.scrollBy({ left: direction * gallery.clientWidth, behavior: "smooth" });
   };
 
   if (!property) {
@@ -1174,6 +1182,57 @@ function PropertyDetailsPage() {
               <img src={image} alt={`orville-${property.name}-image ${index + 2}`} />
             </button>
           ))}
+        </div>
+        <div className="gallery-mobile">
+          <div
+            className="gallery-mobile-track"
+            id="property-gallery-track"
+            ref={mobileGalleryRef}
+            role="group"
+            aria-label={`${property.name} photos`}
+            aria-roledescription="carousel"
+            onScroll={(event) => {
+              const track = event.currentTarget;
+              setMobileGalleryIndex(Math.round(track.scrollLeft / track.clientWidth));
+            }}
+          >
+            {property.images.slice(0, 5).map((image, index) => (
+              <div className="gallery-mobile-slide" key={image} role="group" aria-roledescription="slide" aria-label={`Photo ${index + 1} of ${Math.min(property.images.length, 5)}`}>
+                <img src={image} alt={`orville-${property.name}-image ${index + 1}`} />
+              </div>
+            ))}
+          </div>
+          {property.images.length > 1 && (
+            <>
+              <button
+                className="gallery-mobile-arrow gallery-mobile-previous"
+                type="button"
+                aria-label="Previous photo"
+                aria-controls="property-gallery-track"
+                disabled={mobileGalleryIndex === 0}
+                onClick={() => scrollMobileGallery(-1)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                className="gallery-mobile-arrow gallery-mobile-next"
+                type="button"
+                aria-label="Next photo"
+                aria-controls="property-gallery-track"
+                disabled={mobileGalleryIndex >= Math.min(property.images.length, 5) - 1}
+                onClick={() => scrollMobileGallery(1)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+              <span className="gallery-mobile-counter" aria-live="polite">
+                {mobileGalleryIndex + 1} / {Math.min(property.images.length, 5)}
+              </span>
+            </>
+          )}
         </div>
       </section>
 

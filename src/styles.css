@@ -478,6 +478,7 @@ img { display: block; max-width: 100%; }
 .gallery-main, .gallery-thumbnails { min-width: 0; min-height: 0; overflow: hidden; }
 .gallery-main img, .gallery-thumbnail img { width: 100%; height: 100%; object-fit: cover; transition: opacity .25s ease, transform .25s ease; }
 .gallery-main img { animation: galleryFadeIn .25s ease; }
+.gallery-mobile { display: none; }
 .detail-back-wrap { padding-top: 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .detail-share-button { min-height: 36px; padding: 6px 14px; font-size: 13px; }
 .share-button-icon { width: 16px; height: 16px; }
@@ -670,11 +671,21 @@ img { display: block; max-width: 100%; }
   .breadcrumbs { padding: 18px 0; font-size: 11px; }
   .detail-heading { align-items: flex-start; flex-direction: column; gap: 18px; padding-bottom: 28px; }
   .detail-price { align-items: flex-start; text-align: left; }
-  .detail-gallery { height: auto; grid-template-columns: 1fr; gap: 8px; }
-  .gallery-main { height: 58vw; min-height: 230px; max-height: 430px; }
-  .gallery-thumbnails { height: 19vw; min-height: 76px; gap: 8px; }
+  .detail-gallery { height: auto; display: block; overflow: visible; border-radius: 0; }
+  .gallery-main, .gallery-thumbnails { display: none; }
+  .gallery-mobile { position: relative; display: block; overflow: hidden; border-radius: 12px; }
+  .gallery-mobile-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .gallery-mobile-track::-webkit-scrollbar { display: none; }
+  .gallery-mobile-slide { width: 100%; height: clamp(230px, 58vw, 430px); flex: 0 0 100%; overflow: hidden; scroll-snap-align: start; background: #e9ece8; }
+  .gallery-mobile-slide img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery-mobile-arrow { position: absolute; top: 50%; width: 40px; height: 40px; padding: 9px; display: grid; place-items: center; transform: translateY(-50%); border: 0; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .gallery-mobile-arrow:disabled { opacity: .45; }
+  .gallery-mobile-arrow svg { width: 22px; height: 22px; }
+  .gallery-mobile-previous { left: 12px; }
+  .gallery-mobile-next { right: 12px; }
+  .gallery-mobile-counter { position: absolute; right: 12px; bottom: 12px; padding: 5px 9px; border-radius: 999px; background: rgba(25,28,27,.72); color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; }
   .detail-content { padding-top: 0; grid-template-columns: 1fr; gap: 10px; }
-  .enquiry-card { position: static; grid-row: 1; }
+  .enquiry-card { position: static; }
   .detail-section { padding-bottom: 28px; margin-bottom: 26px; }
   .detail-section h2 { font-size: 24px; }
   .detail-amenities { gap: 14px 9px; }
@@ -690,7 +701,7 @@ img { display: block; max-width: 100%; }
 @media (max-width: 430px) {
   .section-heading { gap: 10px; }
   .section-heading h2 { max-width: 220px; }
-  .listing-page > .property-grid { grid-template-columns: 1fr; }
+  .listing-page > .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .listing-page .card-photo { aspect-ratio: 1.45 / 1; }
   .property-card-price { align-items: center; flex-direction: row; }
   .listing-count { padding: 7px 9px; font-size: 11px; }
