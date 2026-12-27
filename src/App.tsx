@@ -58,7 +58,7 @@ const amenityImages = [
   secureLivingAmenityImage,
 ];
 
-const bookingNoteIcons = [bookingAmountIcon, rentalAgreementIcon, additionalChargesIcon, identityVerificationIcon, noticePeriodIcon, checkInDateIcon];
+const bookingNoteIcons = [bookingAmountIcon, rentalAgreementIcon, noticePeriodIcon, identityVerificationIcon, additionalChargesIcon, checkInDateIcon];
 const aboutReasonIcons = [primeLocationsReasonIcon, flexibleTermsReasonIcon, tenantSupportReasonIcon, maintenanceReasonIcon];
 
 const propertyMarkets = [
@@ -1078,12 +1078,14 @@ function PropertyDetailsPage() {
   const [galleryImages, setGalleryImages] = useState<string[]>(() => property ? property.images.slice(0, 5) : []);
   const [mobileGalleryIndex, setMobileGalleryIndex] = useState(0);
   const mobileGalleryRef = useRef<HTMLDivElement>(null);
+  const [expandedBookingNotes, setExpandedBookingNotes] = useState<number[]>([]);
   const enquiry = useEnquiryForm();
   const [copiedShare, setCopiedShare] = useState(false);
 
   useEffect(() => {
     setGalleryImages(property ? property.images.slice(0, 5) : []);
     setMobileGalleryIndex(0);
+    setExpandedBookingNotes([]);
     enquiry.reset();
     setCopiedShare(false);
     if (property) {
@@ -1314,18 +1316,45 @@ function PropertyDetailsPage() {
             <h2>Things to know before you book</h2>
             <div className="booking-notes-grid updated-booking-notes">
               {[
-                ["Booking amount", "5000, non-refundable"],
-                ["Clear Rental Agreement", "Review rental terms."],
-                ["Utility & Additional Charges", "Electricity and utility charges will be communicated before booking."],
-                ["Identity Verification", "Valid Government-issued ID must be submitted before check-in."],
-                ["Notice Period", "Transparent Notice Period of 30 days."],
-                ["Check-In Date", "Confirm your move-in date in advance to ensure hassle-free check-in experience."],
-              ].map(([heading, detail], index) => (
-                <div className="booking-note-item" key={heading}>
-                  <span className="booking-note-icon" aria-hidden="true"><img src={bookingNoteIcons[index]} alt="" /></span>
-                  <div><strong>{heading}</strong><span>{detail}</span></div>
-                </div>
-              ))}
+                { heading: ["Booking", "amount"], detail: "5000, non-refundable", expandable: false },
+                { heading: ["Clear Rental", "Agreement"], detail: "Review rental terms.", expandable: false },
+                { heading: ["Notice", "Period"], detail: "Transparent Notice Period of 30 days.", expandable: false },
+                { heading: ["Identity", "Verification"], detail: "Valid Government-issued ID must be submitted before check-in.", expandable: true },
+                { heading: ["Utility &", "Additional", "Charges"], detail: "Electricity and utility charges will be communicated before booking.", expandable: true },
+                { heading: ["Check-In", "Date"], detail: "Confirm your move-in date in advance to ensure hassle-free check-in experience.", expandable: true },
+              ].map(({ heading, detail, expandable }, index) => {
+                const isExpanded = expandedBookingNotes.includes(index);
+                const descriptionId = `booking-note-description-${index}`;
+                const headingText = heading.join(" ");
+                return (
+                  <div className="booking-note-item" key={headingText}>
+                    <span className="booking-note-icon" aria-hidden="true"><img src={bookingNoteIcons[index]} alt="" /></span>
+                    <div>
+                      <strong className="booking-note-heading">
+                        {heading.map((line, lineIndex) => (
+                          <span className="booking-note-heading-line" key={lineIndex}>
+                            {line}{lineIndex < heading.length - 1 ? " " : ""}
+                          </span>
+                        ))}
+                      </strong>
+                      <span className={`booking-note-description${isExpanded ? " is-expanded" : ""}`} id={descriptionId}>{detail}</span>
+                      {expandable && (
+                        <button
+                          className="booking-note-more"
+                          type="button"
+                          aria-expanded={isExpanded}
+                          aria-controls={descriptionId}
+                          onClick={() => setExpandedBookingNotes((current) =>
+                            isExpanded ? current.filter((noteIndex) => noteIndex !== index) : [...current, index]
+                          )}
+                        >
+                          {isExpanded ? "See less" : "See more"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
             <div className="booking-notes-grid">
               <div className="booking-note-item">
@@ -1441,7 +1470,7 @@ function PropertyDetailsPage() {
           <div><p className="eyebrow">Keep exploring</p><h2>More homes nearby</h2></div>
           <Link className="button button-primary" to="/properties">View all <span aria-hidden="true">→</span></Link>
         </div>
-        <PropertyGrid items={properties.filter((item) => item.slug !== property.slug).slice(0, 3)} />
+        <PropertyGrid items={properties.filter((item) => item.slug !== property.slug).slice(0, 4)} />
       </section>
     </main>
   );

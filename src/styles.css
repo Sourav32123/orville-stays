@@ -509,9 +509,18 @@ img { display: block; max-width: 100%; }
 .booking-note-item > div { display: flex; flex-direction: column; gap: 2px; }
 .booking-note-item strong { color: var(--ink); font-size: 15px; font-weight: 700; }
 .booking-note-item span { color: var(--muted); font-size: 13px; }
+.booking-note-heading-line { color: inherit; font: inherit; }
+.booking-note-more { display: none; }
 @media (max-width: 720px) {
   .detail-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .booking-notes-grid { grid-template-columns: 1fr; }
+  .booking-notes-grid.updated-booking-notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; padding: 12px; }
+  .updated-booking-notes .booking-note-item { flex-direction: column; gap: 8px; }
+  .updated-booking-notes .booking-note-item strong { min-height: 51px; font-size: 13px; line-height: 17px; }
+  .updated-booking-notes .booking-note-heading-line { display: block; }
+  .updated-booking-notes .booking-note-description { min-height: 48px; display: -webkit-box; overflow: hidden; font-size: 12px; line-height: 16px; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  .updated-booking-notes .booking-note-description.is-expanded { display: block; overflow: visible; }
+  .updated-booking-notes .booking-note-more { display: block; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 12px; line-height: 16px; text-align: left; text-decoration: underline; }
 }
 @keyframes galleryFadeIn { from { opacity: .45; } to { opacity: 1; } }
 .gallery-thumbnails { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 12px; }
@@ -693,7 +702,7 @@ img { display: block; max-width: 100%; }
   .detail-amenity .amenity-icon { width: 30px; height: 30px; }
   .map-placeholder { height: 230px; }
   .similar-section { padding-top: 20px; }
-  .similar-section .property-grid { grid-template-columns: 1fr; }
+  .similar-section .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (hover: none) {
   .property-card-featured .photo-arrow { opacity: .9; }
